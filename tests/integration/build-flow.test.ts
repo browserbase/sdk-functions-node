@@ -148,8 +148,8 @@ console.log("CJS_OK");
     assert.ok(existsSync(dctsPath), `.d.cts should exist at ${dctsPath}`);
   });
 
-  it("bb CLI binary works", () => {
-    const dir = createTempDir("cli");
+  it("does not install a bb CLI binary", () => {
+    const dir = createTempDir("no-cli");
     setupTempProject(dir, {
       type: "module",
       files: {
@@ -157,15 +157,41 @@ console.log("CJS_OK");
       },
     });
 
-    const output = execSync("npx bb --version", {
-      cwd: dir,
-      encoding: "utf-8",
-      env: { ...process.env },
-      stdio: ["pipe", "pipe", "pipe"],
-    });
-    assert.ok(
-      String(output).trim().length > 0,
-      "bb --version should produce output",
+    const pkgPath = join(
+      dir,
+      "node_modules",
+      "@browserbasehq",
+      "sdk-functions",
+      "package.json",
+    );
+    const installedPkg = JSON.parse(readFileSync(pkgPath, "utf-8")) as {
+      bin?: unknown;
+    };
+    assert.equal(
+      installedPkg.bin,
+      undefined,
+      "package should not register a bin",
+    );
+
+    const cliPath = join(
+      dir,
+      "node_modules",
+      "@browserbasehq",
+      "sdk-functions",
+      "dist",
+      "cli.js",
+    );
+    assert.equal(
+      existsSync(cliPath),
+      false,
+      "dist/cli.js should not be published",
+    );
+
+    const bbBin = join(dir, "node_modules", ".bin", "bb");
+    assert.equal(
+      existsSync(bbBin),
+      false,
+      "node_modules/.bin/bb should not exist",
     );
   });
 

@@ -13,9 +13,6 @@
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "bin": {
-    "bb": "dist/cli.js"
-  },
   "files": [
     "dist"
   ],
@@ -36,9 +33,6 @@
     "pretest:integration": "$npm_execpath run build && pnpm pack",
     "test:integration": "$npm_execpath run build:integration && node --test --test-timeout 120000 dist-integration-test/tests/integration/**/*.test.js",
     "posttest:integration": "rm -f browserbasehq-sdk-functions-*.tgz",
-    "pretest:e2e": "$npm_execpath run build && pnpm pack",
-    "test:e2e": "$npm_execpath run build:integration && node --test --test-timeout 300000 dist-integration-test/tests/e2e/**/*.test.js",
-    "posttest:e2e": "rm -f browserbasehq-sdk-functions-*.tgz",
     "typecheck": "tsc --noEmit"
   },
   "keywords": [],
@@ -47,7 +41,6 @@
   "packageManager": "pnpm@10.12.1",
   "devDependencies": {
     "@eslint/js": "^9.35.0",
-    "@types/archiver": "^7.0.0",
     "@types/node": "^24.3.1",
     "eslint": "^9.35.0",
     "globals": "^16.3.0",
@@ -56,16 +49,12 @@
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
     "tsup": "^8.5.0",
+    "tsx": "^4.20.5",
     "typescript": "^5.9.2",
     "typescript-eslint": "^8.42.0"
   },
   "dependencies": {
     "@browserbasehq/sdk": "^2.10.0",
-    "archiver": "^7.0.1",
-    "chalk": "^5.6.2",
-    "commander": "^14.0.2",
-    "dotenv": "^17.2.3",
-    "tsx": "^4.20.5",
     "zod": "^4.1.5"
   },
   "repository": {

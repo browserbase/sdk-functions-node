@@ -2,9 +2,9 @@
 
 [![NPM version](https://img.shields.io/npm/v/@browserbasehq/sdk-functions.svg)](https://npmjs.org/package/@browserbasehq/sdk-functions)
 
-The Browserbase Functions SDK lets you define, develop, and deploy serverless browser automation functions on [Browserbase](https://browserbase.com). Each function gets a managed browser session — write your automation logic, test it locally, and publish it to the cloud.
+The Browserbase Functions SDK lets you define serverless browser automation functions on [Browserbase](https://browserbase.com). Each function gets a managed browser session — write your automation logic with `defineFn`, test it locally, and publish it to the cloud.
 
-The full documentation can be found on [docs.browserbase.com](https://docs.browserbase.com/functions/quickstart).
+The full documentation can be found on [docs.browserbase.com](https://docs.browserbase.com/platform/functions/quickstart).
 
 ## Installation
 
@@ -18,40 +18,50 @@ or with npm:
 npm install @browserbasehq/sdk-functions
 ```
 
-## Quick Start
+## Developing and deploying functions
 
-Scaffold a new project with the CLI:
+The bundled `bb` CLI is no longer shipped with this package. Scaffold, run, and publish functions with the [Browse CLI](https://www.npmjs.com/package/browse) (`browse functions`):
 
 ```sh
-pnpm dlx @browserbasehq/sdk-functions init my-project
+npm install -g browse
+
+browse functions init my-project
 cd my-project
 ```
 
-Add your Browserbase API key to `.env`:
+Add your Browserbase API key:
 
 ```sh
-BROWSERBASE_API_KEY=your_api_key_here
+export BROWSERBASE_API_KEY=your_api_key_here
 ```
 
 The starter function uses [Stagehand](https://docs.stagehand.dev), which needs its extension in the browser session. Upload the extension then paste the returned `id` into `extensionId` in `index.ts`:
 
 ```sh
-browse cloud extensions upload node_modules/@browserbasehq/stagehand/dist/assets/stagehand-extension.zip
+browse cloud extensions upload --stagehand
 ```
 
 Start the local development server:
 
 ```sh
-pnpm bb dev index.ts
+browse functions dev index.ts
 ```
 
 When ready, publish to Browserbase:
 
 ```sh
-pnpm bb publish index.ts
+browse functions publish index.ts
+```
+
+Invoke a deployed function:
+
+```sh
+browse functions invoke <function-id> --params '{"url":"https://example.com"}'
 ```
 
 Then [attach your API key as a secret](#secrets) to the published function.
+
+See the [Functions quickstart](https://docs.browserbase.com/platform/functions/quickstart) and the [Browse CLI command reference](https://docs.browserbase.com/integrations/skills/browse-cli).
 
 ## Usage
 
@@ -78,7 +88,7 @@ defineFn(
   "scrape-titles",
   async (context) => {
     const browser = await browserbase.connect({
-      // The local dev server has no secrets, so fall back to .env.
+      // The local dev server has no secrets, so fall back to the environment.
       apiKey:
         context.secrets.BROWSERBASE_API_KEY ?? process.env.BROWSERBASE_API_KEY!,
       sessionId: context.session.id,
@@ -96,7 +106,7 @@ defineFn(
     await stagehand.close();
     return { titles: data.titles };
   },
-  // The ID from `browse cloud extensions upload`. Stagehand needs its extension in the session.
+  // The ID from `browse cloud extensions upload --stagehand`. Stagehand needs its extension in the session.
   { sessionConfig: { extensionId: "your-extension-id" } },
 );
 ```
@@ -172,71 +182,11 @@ browse cloud secrets create BROWSERBASE_API_KEY --env BROWSERBASE_API_KEY
 browse functions secrets attach <functionId> <secretId>
 ```
 
-Use the Function ID from `builtFunctions[].id` in the publish output. The local development server doesn't pass secrets, so the examples fall back to the values in `.env`.
-
-## CLI Reference
-
-The `bb` CLI is included with the package.
-
-| Command                   | Description                                                    |
-| ------------------------- | -------------------------------------------------------------- |
-| `bb init [project-name]`  | Scaffold a new project (defaults to `my-browserbase-function`) |
-| `bb dev <entrypoint>`     | Start a local development server                               |
-| `bb publish <entrypoint>` | Deploy your function to Browserbase                            |
-| `bb invoke <functionId>`  | Invoke a deployed function                                     |
-
-### `bb init`
-
-```sh
-bb init my-project
-bb init my-project --package-manager npm
-```
-
-Options:
-
-- `-p, --package-manager <manager>` — Package manager to use (`npm` or `pnpm`, defaults to `pnpm`)
-
-### `bb dev`
-
-```sh
-bb dev index.ts
-bb dev index.ts --port 3000
-```
-
-Options:
-
-- `-p, --port <number>` — Port to listen on (default: `14113`)
-- `-h, --host <string>` — Host to bind to (default: `127.0.0.1`)
-
-### `bb publish`
-
-```sh
-bb publish index.ts
-bb publish index.ts --dry-run
-```
-
-Options:
-
-- `--dry-run` — Show what would be published without uploading
-- `-u, --api-url <url>` — Custom API endpoint URL
-
-### `bb invoke`
-
-```sh
-bb invoke <functionId>
-bb invoke <functionId> --params '{"key": "value"}'
-```
-
-Options:
-
-- `-p, --params <json>` — JSON parameters to pass to the function
-- `--no-wait` — Don't wait for the invocation to complete
-- `--check-status <invocationId>` — Check the status of an existing invocation
-- `-u, --api-url <url>` — Custom API endpoint URL
+Use the Function ID from `builtFunctions[].id` in the publish output. The local development server doesn't pass secrets, so the examples fall back to the values in the environment.
 
 ## Configuration
 
-Set variables in your environment or in a `.env` file for the CLI and the local development server. Deployed functions read them from [secrets](#secrets) instead.
+Set variables in your environment for the Browse CLI and the local development server. Deployed functions read them from [secrets](#secrets) instead.
 
 | Variable              | Required | Description              |
 | --------------------- | -------- | ------------------------ |
