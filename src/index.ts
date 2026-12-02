@@ -9,6 +9,11 @@ export {
   type DeleteFunctionOptions,
   type DeleteFunctionResponse,
 } from "./delete/index.js";
+export {
+  recoverFunction,
+  type RecoverFunctionOptions,
+  type RecoverFunctionResponse,
+} from "./recover/index.js";
 
 export const environmentManager = new EnvironmentManager(process.env);
 export const functionsRegistry = new FunctionRegistry();

@@ -192,6 +192,20 @@ const result = await deleteFunction({
 console.log(result.deleted);
 ```
 
+## Programmatic recovery
+
+Recover a soft-deleted function during its seven-day recovery window:
+
+```ts
+import { recoverFunction } from "@browserbasehq/sdk-functions";
+
+const result = await recoverFunction({
+  apiKey: process.env.BROWSERBASE_API_KEY,
+  functionId: "function-id",
+});
+console.log(result.recovered);
+```
+
 | Command                   | Description                                                    |
 | ------------------------- | -------------------------------------------------------------- |
 | `bb init [project-name]`  | Scaffold a new project (defaults to `my-browserbase-function`) |
@@ -199,6 +213,7 @@ console.log(result.deleted);
 | `bb publish <entrypoint>` | Deploy your function to Browserbase                            |
 | `bb invoke <functionId>`  | Invoke a deployed function                                     |
 | `bb delete <functionId>`  | Delete a deployed function                                     |
+| `bb recover <functionId>` | Recover a soft-deleted function during its seven-day window    |
 
 ### `bb init`
 
@@ -257,6 +272,20 @@ bb delete <functionId>
 
 The command reports whether an active function was deleted. Deleting a missing
 or already-deleted function succeeds and reports that nothing was deleted.
+
+Options:
+
+- `-u, --api-url <url>` - Custom API endpoint URL
+
+### `bb recover`
+
+```sh
+bb recover <functionId>
+```
+
+The command recovers a soft-deleted function during its seven-day recovery
+window. Recovering a missing, inaccessible, active, expired, or already-purged
+function succeeds and reports that nothing was recovered.
 
 Options:
 

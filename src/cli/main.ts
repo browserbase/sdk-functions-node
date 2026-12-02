@@ -182,4 +182,22 @@ program
     }
   });
 
+program
+  .command("recover")
+  .description("Recover a soft-deleted Browserbase Function")
+  .argument("<functionId>", "The function ID to recover")
+  .option("-u, --api-url <url>", "API endpoint URL")
+  .action(async (functionId, options) => {
+    try {
+      const { restoreFunction } = await import("./recover/index.js");
+      await restoreFunction({
+        functionId,
+        apiUrl: options.apiUrl,
+      });
+    } catch (error) {
+      console.error(chalk.red("Recover failed:"), error);
+      process.exit(1);
+    }
+  });
+
 program.parse();
