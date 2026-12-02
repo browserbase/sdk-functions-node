@@ -185,11 +185,10 @@ Delete a deployed function directly from the SDK:
 ```ts
 import { deleteFunction } from "@browserbasehq/sdk-functions";
 
-const result = await deleteFunction({
+await deleteFunction({
   apiKey: process.env.BROWSERBASE_API_KEY,
   functionId: "function-id",
 });
-console.log(result.deleted);
 ```
 
 ## Programmatic recovery
@@ -199,11 +198,11 @@ Recover a soft-deleted function during its seven-day recovery window:
 ```ts
 import { recoverFunction } from "@browserbasehq/sdk-functions";
 
-const result = await recoverFunction({
+const recoveredFunction = await recoverFunction({
   apiKey: process.env.BROWSERBASE_API_KEY,
   functionId: "function-id",
 });
-console.log(result.recovered);
+console.log(recoveredFunction.name);
 ```
 
 | Command                   | Description                                                    |

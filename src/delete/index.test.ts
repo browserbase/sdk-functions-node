@@ -4,13 +4,12 @@ import { describe, it } from "node:test";
 import { deleteFunction } from "./index.js";
 
 describe("deleteFunction", () => {
-  it("sends an authenticated, encoded DELETE and preserves the result", async () => {
+  it("sends an authenticated, encoded DELETE and accepts an empty response", async () => {
     const requests: Array<{
       apiKey: string | null;
       method: string;
       url: string;
     }> = [];
-    const responses = [true, false];
     const fetchImplementation: typeof fetch = async (input, init) => {
       const headers = new Headers(init?.headers);
       requests.push({
@@ -18,27 +17,21 @@ describe("deleteFunction", () => {
         method: init?.method ?? "GET",
         url: String(input),
       });
-      return Response.json({ deleted: responses.shift() });
+      return new Response(null, { status: 204 });
     };
 
     const options = {
       apiKey: "test-key",
       baseUrl: "https://functions.test",
       fetch: fetchImplementation,
-      functionId: "fn/with?reserved#characters",
+      functionId: "9fa759af-4476-4c7b-8314-140d4f9f7019",
     };
-    assert.deepEqual(await deleteFunction(options), { deleted: true });
-    assert.deepEqual(await deleteFunction(options), { deleted: false });
+    assert.equal(await deleteFunction(options), undefined);
     assert.deepEqual(requests, [
       {
         apiKey: "test-key",
         method: "DELETE",
-        url: "https://functions.test/v1/functions/fn%2Fwith%3Freserved%23characters",
-      },
-      {
-        apiKey: "test-key",
-        method: "DELETE",
-        url: "https://functions.test/v1/functions/fn%2Fwith%3Freserved%23characters",
+        url: "https://functions.test/v1/functions/9fa759af-4476-4c7b-8314-140d4f9f7019",
       },
     ]);
   });

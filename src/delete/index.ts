@@ -9,20 +9,14 @@ export interface DeleteFunctionOptions {
   onResponse?: (response: Response) => void;
 }
 
-export interface DeleteFunctionResponse {
-  /** Whether this request transitioned an active function to deleted. */
-  deleted: boolean;
-}
-
 /**
  * Soft-delete a deployed Browserbase Function.
  *
- * The operation is idempotent. A missing, already-deleted, or inaccessible
- * function returns `{ deleted: false }`.
+ * Missing, already-deleted, or inaccessible functions return an HTTP error.
  */
 export async function deleteFunction(
   options: DeleteFunctionOptions,
-): Promise<DeleteFunctionResponse> {
+): Promise<void> {
   const env = options.env ?? process.env;
   const apiKey = options.apiKey ?? env["BROWSERBASE_API_KEY"];
   if (!apiKey) {
@@ -53,6 +47,4 @@ export async function deleteFunction(
         `Function deletion failed: HTTP ${response.status} ${response.statusText}`,
     );
   }
-
-  return (await response.json()) as DeleteFunctionResponse;
 }
