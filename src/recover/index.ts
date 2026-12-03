@@ -9,24 +9,21 @@ export interface RecoverFunctionOptions {
   onResponse?: (response: Response) => void;
 }
 
-export interface BrowserbaseFunction {
-  id: string;
-  projectId: string;
-  name: string;
-  createdAt: string;
-  updatedAt: string;
+export interface RecoverFunctionResponse {
+  /** Whether this request restored a function during its recovery window. */
+  recovered: boolean;
 }
 
 /**
  * Recover a soft-deleted Browserbase Function during its seven-day recovery
  * window.
  *
- * Missing, inaccessible, active, expired, or already-purged functions return
- * an HTTP error. A name collision returns an HTTP conflict error.
+ * The operation is idempotent. A missing, inaccessible, active, expired, or
+ * already-purged function returns `{ recovered: false }`.
  */
 export async function recoverFunction(
   options: RecoverFunctionOptions,
-): Promise<BrowserbaseFunction> {
+): Promise<RecoverFunctionResponse> {
   const env = options.env ?? process.env;
   const apiKey = options.apiKey ?? env["BROWSERBASE_API_KEY"];
   if (!apiKey) {
@@ -61,5 +58,5 @@ export async function recoverFunction(
     );
   }
 
-  return (await response.json()) as BrowserbaseFunction;
+  return (await response.json()) as RecoverFunctionResponse;
 }

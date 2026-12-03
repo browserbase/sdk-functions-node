@@ -2,7 +2,7 @@ import chalk from "chalk";
 
 import {
   recoverFunction,
-  type BrowserbaseFunction,
+  type RecoverFunctionResponse,
 } from "../../recover/index.js";
 
 export interface RecoverOptions {
@@ -12,12 +12,16 @@ export interface RecoverOptions {
 
 export async function restoreFunction(
   options: RecoverOptions,
-): Promise<BrowserbaseFunction> {
+): Promise<RecoverFunctionResponse> {
   const result = await recoverFunction({
     functionId: options.functionId,
     ...(options.apiUrl ? { baseUrl: options.apiUrl } : {}),
   });
 
-  console.log(chalk.green("✓ Function recovered"));
+  if (result.recovered) {
+    console.log(chalk.green("✓ Function recovered"));
+  } else {
+    console.log(chalk.yellow("No function was recovered"));
+  }
   return result;
 }

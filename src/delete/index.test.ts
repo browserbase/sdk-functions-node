@@ -4,12 +4,13 @@ import { describe, it } from "node:test";
 import { deleteFunction } from "./index.js";
 
 describe("deleteFunction", () => {
-  it("sends an authenticated, encoded DELETE and accepts an empty response", async () => {
+  it("sends an authenticated, encoded DELETE and preserves the result", async () => {
     const requests: Array<{
       apiKey: string | null;
       method: string;
       url: string;
     }> = [];
+    const responses = [true, false];
     const fetchImplementation: typeof fetch = async (input, init) => {
       const headers = new Headers(init?.headers);
       requests.push({
@@ -17,7 +18,7 @@ describe("deleteFunction", () => {
         method: init?.method ?? "GET",
         url: String(input),
       });
-      return new Response(null, { status: 204 });
+      return Response.json({ deleted: responses.shift() });
     };
 
     const options = {
@@ -26,8 +27,14 @@ describe("deleteFunction", () => {
       fetch: fetchImplementation,
       functionId: "9fa759af-4476-4c7b-8314-140d4f9f7019",
     };
-    assert.equal(await deleteFunction(options), undefined);
+    assert.deepEqual(await deleteFunction(options), { deleted: true });
+    assert.deepEqual(await deleteFunction(options), { deleted: false });
     assert.deepEqual(requests, [
+      {
+        apiKey: "test-key",
+        method: "DELETE",
+        url: "https://functions.test/v1/functions/9fa759af-4476-4c7b-8314-140d4f9f7019",
+      },
       {
         apiKey: "test-key",
         method: "DELETE",
