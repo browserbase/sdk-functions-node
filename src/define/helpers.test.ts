@@ -34,6 +34,18 @@ describe("buildPersistedFunctionManifest", () => {
     assert.strictEqual(result.config.parametersSchema, undefined);
   });
 
+  test("marks the manifest as a runtime that ships its own logs", () => {
+    const manifest: FunctionManifest<undefined> = {
+      name: "testFunction",
+      handler: async () => ({ success: true }),
+      config: {},
+    };
+
+    const result = buildPersistedFunctionManifest(manifest);
+
+    assert.deepStrictEqual(result.runtime, { logShipping: true });
+  });
+
   test("builds persisted manifest with Zod schema", () => {
     const schema = z.object({
       url: z.string(),

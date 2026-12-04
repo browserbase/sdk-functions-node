@@ -14,6 +14,11 @@ export interface PersistedFunctionManifest<S extends JSONSchemaInput> {
   config: Omit<FunctionManifest<S>["config"], "parametersSchema"> & {
     parametersSchema?: object;
   };
+  runtime: PersistedRuntimeCapabilities;
+}
+
+export interface PersistedRuntimeCapabilities {
+  logShipping: boolean;
 }
 
 export interface FunctionConfiguration<S extends JSONSchemaInput> {

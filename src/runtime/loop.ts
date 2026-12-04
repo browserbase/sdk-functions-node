@@ -1,8 +1,19 @@
+import { startOutputCapture } from "./output-capture.js";
+import { shipInvocationLogs } from "./log-shipping.js";
+
 import type { IRuntimeClient } from "./index.js";
+import type { InvocationLogShipper } from "./log-shipping.js";
+import type { RuntimeEventPayload } from "../schemas/events.js";
+import type { FunctionHandlerCallbackReturnValue } from "../types/handler.js";
+
+type InvocationOutcome =
+  | { status: "success"; result: FunctionHandlerCallbackReturnValue }
+  | { status: "failure"; error: unknown };
 
 export async function waitForAndHandleInvocation(
   runtimeClient: IRuntimeClient,
   handleFatalError: (error: unknown) => void,
+  shipLogs: InvocationLogShipper = shipInvocationLogs,
 ) {
   // Any errors caught by this block will be considered fatal system errors
   try {
@@ -27,23 +38,54 @@ export async function waitForAndHandleInvocation(
       throw new Error(`Function "${functionName}" not found in registry`);
     }
 
-    // Any errors caught by this block will be considered user code errors
-    let result;
-    try {
-      console.log(`Executing function: ${functionName}`);
-      result = await runtimeClient.executeFunction(event);
-      console.log(`Received result: ${JSON.stringify(result)}`);
-    } catch (error: unknown) {
-      console.error("Handler error:", error);
-      await runtimeClient.handleFailure(requestId, error);
-      return; // This invocation is done - don't call handleSuccess
+    const outcome = await executeWithLogShipping(
+      runtimeClient,
+      event,
+      shipLogs,
+    );
+
+    if (outcome.status === "failure") {
+      await runtimeClient.handleFailure(requestId, outcome.error);
+      return;
     }
 
-    await runtimeClient.handleSuccess(requestId, result);
+    await runtimeClient.handleSuccess(requestId, outcome.result);
     console.log(`Function "${functionName}" completed successfully`);
   } catch (error: unknown) {
     console.error("Fatal error in runtime loop:", error);
     handleFatalError(error);
+  }
+}
+
+async function executeWithLogShipping(
+  runtimeClient: IRuntimeClient,
+  event: RuntimeEventPayload,
+  shipLogs: InvocationLogShipper,
+): Promise<InvocationOutcome> {
+  const logsTarget = event.context.logs;
+  if (!logsTarget) {
+    return execute(runtimeClient, event);
+  }
+
+  const capture = startOutputCapture();
+  const outcome = await execute(runtimeClient, event);
+  await shipLogs(logsTarget, capture.stop());
+  return outcome;
+}
+
+// Any errors caught by this block will be considered user code errors
+async function execute(
+  runtimeClient: IRuntimeClient,
+  event: RuntimeEventPayload,
+): Promise<InvocationOutcome> {
+  try {
+    console.log(`Executing function: ${event.functionName}`);
+    const result = await runtimeClient.executeFunction(event);
+    console.log(`Received result: ${JSON.stringify(result)}`);
+    return { status: "success", result };
+  } catch (error: unknown) {
+    console.error("Handler error:", error);
+    return { status: "failure", error };
   }
 }
 
