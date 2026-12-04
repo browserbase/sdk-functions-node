@@ -174,6 +174,19 @@ browse functions secrets attach <functionId> <secretId>
 
 Use the Function ID from `builtFunctions[].id` in the publish output. The local development server doesn't pass secrets, so the examples fall back to the values in `.env`.
 
+### Logs
+
+The runtime sends the output of each invocation to the invocation logs. It records each line that the handler writes to `process.stdout` or `process.stderr`, including `console.*` calls, while the handler runs. The output also continues to go to the terminal.
+
+The runtime does not record:
+
+- Output from a child process that writes directly to the parent's file descriptors, for example with `stdio: "inherit"`. Pipe the child output and write it with `console.log` to record it.
+- Output that the handler writes after it returns, for example from a timer that it did not await.
+
+Lines longer than 256 KB are truncated. If the runtime cannot send the logs, it writes one line to `stderr` and the invocation continues. A failure to send logs never makes the invocation fail.
+
+Each manifest that `defineFn` writes contains `"runtime": { "logShipping": true }`. This field tells the platform that the runtime sends its own logs.
+
 ## CLI Reference
 
 The `bb` CLI is included with the package.

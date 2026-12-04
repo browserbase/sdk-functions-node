@@ -9,6 +9,10 @@ import {
   RuntimeEvent,
   RuntimeEventPayload,
 } from "../schemas/events.js";
+import type {
+  FunctionInvocationContext,
+  RuntimeInvocationContext,
+} from "../schemas/invocation.js";
 import type { FunctionManifest } from "../types/definition.js";
 import type { FunctionHandlerCallbackReturnValue } from "../types/handler.js";
 
@@ -81,7 +85,7 @@ export class RuntimeClient implements IRuntimeClient {
     return this.registry.execute(
       event.functionName,
       event.params ?? {},
-      event.context,
+      toHandlerContext(event.context),
     );
   }
 
@@ -123,6 +127,14 @@ export class RuntimeClient implements IRuntimeClient {
       );
     }
   }
+}
+
+function toHandlerContext(
+  context: RuntimeInvocationContext,
+): FunctionInvocationContext {
+  const handlerContext = { ...context };
+  delete handlerContext.logs;
+  return handlerContext;
 }
 
 function formatRuntimeError(error: unknown): RuntimeError {

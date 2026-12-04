@@ -1,10 +1,10 @@
 import z from "zod";
-import { FunctionInvocationContext } from "./invocation.js";
+import { RuntimeInvocationContext } from "./invocation.js";
 
 export const RuntimeEventPayload = z.object({
   functionName: z.string().min(1),
   params: z.looseObject({}), // Allow passthrough of unknown (all) keys
-  context: FunctionInvocationContext,
+  context: RuntimeInvocationContext,
 });
 
 export type RuntimeEventPayload = z.infer<typeof RuntimeEventPayload>;

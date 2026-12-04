@@ -48,6 +48,7 @@ export function buildPersistedFunctionManifest<S extends JSONSchemaInput>(
   const processedManifest: PersistedFunctionManifest<S> = {
     name,
     config: processedConfig,
+    runtime: { logShipping: true },
   };
 
   return processedManifest;
