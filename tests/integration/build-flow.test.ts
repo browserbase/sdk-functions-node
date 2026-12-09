@@ -78,11 +78,12 @@ describe("Build Flow", () => {
       type: "module",
       files: {
         "index.mjs": `
-import { defineFn, deleteFunction, recoverFunction } from "@browserbasehq/sdk-functions";
+import { defineFn, deleteFunction, recoverFunction, FunctionApiError } from "@browserbasehq/sdk-functions";
 if (
   typeof defineFn !== "function" ||
   typeof deleteFunction !== "function" ||
-  typeof recoverFunction !== "function"
+  typeof recoverFunction !== "function" ||
+  typeof FunctionApiError !== "function"
 ) {
   process.exit(1);
 }
@@ -109,7 +110,8 @@ const sdk = require("@browserbasehq/sdk-functions");
 if (
   typeof sdk.defineFn !== "function" ||
   typeof sdk.deleteFunction !== "function" ||
-  typeof sdk.recoverFunction !== "function"
+  typeof sdk.recoverFunction !== "function" ||
+  typeof sdk.FunctionApiError !== "function"
 ) {
   process.exit(1);
 }

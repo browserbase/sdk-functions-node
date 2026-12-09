@@ -1,5 +1,8 @@
 import chalk from "chalk";
 import "dotenv/config";
+import { getApiUrl } from "../../utils/api-config.js";
+
+export { getApiUrl };
 
 /**
  * Base configuration required for all Browserbase API calls.
@@ -8,8 +11,6 @@ export interface BaseConfig {
   apiKey: string;
   apiUrl: string;
 }
-
-const DEFAULT_API_URL = "https://api.browserbase.com";
 
 /**
  * Get the Browserbase API key from environment.
@@ -31,13 +32,6 @@ export function requireApiKey(): string {
     process.exit(1);
   }
   return apiKey;
-}
-
-/**
- * Get the API URL from options, environment, or use the default.
- */
-export function getApiUrl(override?: string): string {
-  return override || process.env["BROWSERBASE_API_BASE_URL"] || DEFAULT_API_URL;
 }
 
 /**

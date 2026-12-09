@@ -6,14 +6,12 @@ import { EnvironmentManager } from "./utils/env.js";
 export { defineFn } from "./define/index.js";
 export {
   deleteFunction,
-  type DeleteFunctionOptions,
-  type DeleteFunctionResponse,
-} from "./delete/index.js";
-export {
   recoverFunction,
+  FunctionApiError,
+  type DeleteFunctionOptions,
   type RecoverFunctionOptions,
-  type RecoverFunctionResponse,
-} from "./recover/index.js";
+  type BrowserbaseFunction,
+} from "./functions/index.js";
 
 export const environmentManager = new EnvironmentManager(process.env);
 export const functionsRegistry = new FunctionRegistry();

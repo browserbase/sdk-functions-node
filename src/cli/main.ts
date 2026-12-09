@@ -171,13 +171,17 @@ program
   .option("-u, --api-url <url>", "API endpoint URL")
   .action(async (functionId, options) => {
     try {
-      const { removeFunction } = await import("./delete/index.js");
+      const { removeFunction } = await import("./functions/index.js");
       await removeFunction({
         functionId,
         apiUrl: options.apiUrl,
       });
     } catch (error) {
-      console.error(chalk.red("Delete failed:"), error);
+      console.error(
+        chalk.red(
+          error instanceof Error ? error.message : "Function deletion failed",
+        ),
+      );
       process.exit(1);
     }
   });
@@ -189,13 +193,17 @@ program
   .option("-u, --api-url <url>", "API endpoint URL")
   .action(async (functionId, options) => {
     try {
-      const { restoreFunction } = await import("./recover/index.js");
+      const { restoreFunction } = await import("./functions/index.js");
       await restoreFunction({
         functionId,
         apiUrl: options.apiUrl,
       });
     } catch (error) {
-      console.error(chalk.red("Recover failed:"), error);
+      console.error(
+        chalk.red(
+          error instanceof Error ? error.message : "Function recovery failed",
+        ),
+      );
       process.exit(1);
     }
   });

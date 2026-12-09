@@ -174,10 +174,6 @@ browse functions secrets attach <functionId> <secretId>
 
 Use the Function ID from `builtFunctions[].id` in the publish output. The local development server doesn't pass secrets, so the examples fall back to the values in `.env`.
 
-## CLI Reference
-
-The `bb` CLI is included with the package.
-
 ## Programmatic deletion
 
 Delete a deployed function directly from the SDK:
@@ -185,12 +181,15 @@ Delete a deployed function directly from the SDK:
 ```ts
 import { deleteFunction } from "@browserbasehq/sdk-functions";
 
-const result = await deleteFunction({
+await deleteFunction({
   apiKey: process.env.BROWSERBASE_API_KEY,
   functionId: "function-id",
 });
-console.log(result.deleted);
 ```
+
+Deletion resolves without a value after the API returns HTTP 204. It immediately
+soft-deletes the Function and retires its active deployments. A missing,
+inaccessible, or already-deleted Function returns HTTP 404.
 
 ## Programmatic recovery
 
@@ -203,8 +202,21 @@ const result = await recoverFunction({
   apiKey: process.env.BROWSERBASE_API_KEY,
   functionId: "function-id",
 });
-console.log(result.recovered);
+console.log(result.id, result.name);
 ```
+
+Recovery returns the Function, including its `id`, `projectId`, `name`, `createdAt`,
+and `updatedAt`. Recovering an already-active Function also succeeds. A missing,
+inaccessible, expired, or purged Function returns HTTP 404; a conflicting active
+name returns HTTP 409.
+
+Both methods throw `FunctionApiError` for unsuccessful HTTP responses. Its
+`status` property contains the HTTP status and its message describes the error.
+Set `BROWSERBASE_API_BASE_URL` or pass `baseUrl` to use a custom API endpoint.
+
+## CLI Reference
+
+The `bb` CLI is included with the package.
 
 | Command                   | Description                                                    |
 | ------------------------- | -------------------------------------------------------------- |
@@ -270,13 +282,12 @@ Options:
 bb delete <functionId>
 ```
 
-The command reports whether an active function was deleted. Deleting a missing,
-inaccessible, or already-deleted function succeeds and reports that nothing was
-deleted.
+The command prints `✓ Function deleted` on success. Deleting a missing,
+inaccessible, or already-deleted Function reports HTTP 404 and exits nonzero.
 
 Options:
 
-- `-u, --api-url <url>` - Custom API endpoint URL
+- `-u, --api-url <url>` — Custom API endpoint URL
 
 ### `bb recover`
 
@@ -284,21 +295,23 @@ Options:
 bb recover <functionId>
 ```
 
-The command recovers a soft-deleted function during its seven-day recovery
-window. Recovering a missing, inaccessible, active, expired, or already-purged
-function succeeds and reports that nothing was recovered.
+The command recovers a soft-deleted Function during its seven-day recovery
+window and prints `✓ Function recovered`. Recovering an already-active Function
+also succeeds. Missing, inaccessible, expired, or purged Functions report HTTP
+404; conflicting active names report HTTP 409. Errors exit nonzero.
 
 Options:
 
-- `-u, --api-url <url>` - Custom API endpoint URL
+- `-u, --api-url <url>` — Custom API endpoint URL
 
 ## Configuration
 
 Set variables in your environment or in a `.env` file for the CLI and the local development server. Deployed functions read them from [secrets](#secrets) instead.
 
-| Variable              | Required | Description              |
-| --------------------- | -------- | ------------------------ |
-| `BROWSERBASE_API_KEY` | Yes      | Your Browserbase API key |
+| Variable                   | Required | Description                                                            |
+| -------------------------- | -------- | ---------------------------------------------------------------------- |
+| `BROWSERBASE_API_KEY`      | Yes      | Your Browserbase API key                                               |
+| `BROWSERBASE_API_BASE_URL` | No       | Custom API endpoint; SDK `baseUrl` and CLI `--api-url` take precedence |
 
 Get your API key from [browserbase.com](https://browserbase.com).
 
