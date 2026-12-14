@@ -174,6 +174,50 @@ browse functions secrets attach <functionId> <secretId>
 
 Use the Function ID from `builtFunctions[].id` in the publish output. The local development server doesn't pass secrets, so the examples fall back to the values in `.env`.
 
+## Programmatic deletion
+
+Management-only imports do not start the Functions runtime and require no
+`BB_FUNCTIONS_PHASE` setting. In the runtime phase, `defineFn` starts the
+invocation loop when it registers the first function.
+
+Delete a deployed function directly from the SDK:
+
+```ts
+import { deleteFunction } from "@browserbasehq/sdk-functions";
+
+await deleteFunction({
+  apiKey: process.env.BROWSERBASE_API_KEY,
+  functionId: "function-id",
+});
+```
+
+Deletion resolves without a value after the API returns HTTP 204. It immediately
+soft-deletes the Function and retires its active deployments. A missing,
+inaccessible, or already-deleted Function returns HTTP 404.
+
+## Programmatic recovery
+
+Recover a soft-deleted function during its seven-day recovery window:
+
+```ts
+import { recoverFunction } from "@browserbasehq/sdk-functions";
+
+const result = await recoverFunction({
+  apiKey: process.env.BROWSERBASE_API_KEY,
+  functionId: "function-id",
+});
+console.log(result.id, result.name);
+```
+
+Recovery returns the Function, including its `id`, `projectId`, `name`, `createdAt`,
+and `updatedAt`. Recovering an already-active Function also succeeds. A missing,
+inaccessible, expired, or purged Function returns HTTP 404; a conflicting active
+name returns HTTP 409.
+
+Both methods throw `FunctionApiError` for unsuccessful HTTP responses. Its
+`status` property contains the HTTP status and its message describes the error.
+Set `BROWSERBASE_API_BASE_URL` or pass `baseUrl` to use a custom API endpoint.
+
 ## CLI Reference
 
 The `bb` CLI is included with the package.
@@ -184,6 +228,8 @@ The `bb` CLI is included with the package.
 | `bb dev <entrypoint>`     | Start a local development server                               |
 | `bb publish <entrypoint>` | Deploy your function to Browserbase                            |
 | `bb invoke <functionId>`  | Invoke a deployed function                                     |
+| `bb delete <functionId>`  | Delete a deployed function                                     |
+| `bb recover <functionId>` | Recover a soft-deleted function during its seven-day window    |
 
 ### `bb init`
 
@@ -234,13 +280,42 @@ Options:
 - `--check-status <invocationId>` — Check the status of an existing invocation
 - `-u, --api-url <url>` — Custom API endpoint URL
 
+### `bb delete`
+
+```sh
+bb delete <functionId>
+```
+
+The command prints `✓ Function deleted` on success. Deleting a missing,
+inaccessible, or already-deleted Function reports HTTP 404 and exits nonzero.
+
+Options:
+
+- `-u, --api-url <url>` — Custom API endpoint URL
+
+### `bb recover`
+
+```sh
+bb recover <functionId>
+```
+
+The command recovers a soft-deleted Function during its seven-day recovery
+window and prints `✓ Function recovered`. Recovering an already-active Function
+also succeeds. Missing, inaccessible, expired, or purged Functions report HTTP
+404; conflicting active names report HTTP 409. Errors exit nonzero.
+
+Options:
+
+- `-u, --api-url <url>` — Custom API endpoint URL
+
 ## Configuration
 
 Set variables in your environment or in a `.env` file for the CLI and the local development server. Deployed functions read them from [secrets](#secrets) instead.
 
-| Variable              | Required | Description              |
-| --------------------- | -------- | ------------------------ |
-| `BROWSERBASE_API_KEY` | Yes      | Your Browserbase API key |
+| Variable                   | Required | Description                                                            |
+| -------------------------- | -------- | ---------------------------------------------------------------------- |
+| `BROWSERBASE_API_KEY`      | Yes      | Your Browserbase API key                                               |
+| `BROWSERBASE_API_BASE_URL` | No       | Custom API endpoint; SDK `baseUrl` and CLI `--api-url` take precedence |
 
 Get your API key from [browserbase.com](https://browserbase.com).
 
