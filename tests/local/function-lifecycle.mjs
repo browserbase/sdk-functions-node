@@ -71,7 +71,9 @@ async function listen(server) {
 }
 const trapUrl = await listen(trap);
 const gatewayUrl = `${await listen(proxy)}/gateway/`;
-process.env.BB_FUNCTIONS_PHASE = "introspect";
+// Exercise ordinary SDK imports; the introspection phase used to hide runtime startup.
+delete process.env.BB_FUNCTIONS_PHASE;
+process.env.AWS_LAMBDA_RUNTIME_API = new URL(trapUrl).host;
 process.env.BROWSERBASE_API_KEY = fixture.apiKey;
 process.env.BROWSERBASE_API_BASE_URL = gatewayUrl;
 process.env.BROWSERBASE_BASE_URL = trapUrl;
@@ -111,7 +113,6 @@ async function cli(
         timeout: 30_000,
         env: {
           PATH: process.env.PATH,
-          BB_FUNCTIONS_PHASE: "introspect",
           BROWSERBASE_API_KEY: apiKey,
           BROWSERBASE_API_BASE_URL: gatewayUrl,
           BROWSERBASE_BASE_URL: trapUrl,

@@ -176,6 +176,10 @@ Use the Function ID from `builtFunctions[].id` in the publish output. The local 
 
 ## Programmatic deletion
 
+Management-only imports do not start the Functions runtime and require no
+`BB_FUNCTIONS_PHASE` setting. In the runtime phase, `defineFn` starts the
+invocation loop when it registers the first function.
+
 Delete a deployed function directly from the SDK:
 
 ```ts
