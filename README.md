@@ -6,6 +6,19 @@ The Browserbase Functions SDK lets you define, develop, and deploy serverless br
 
 The full documentation can be found on [docs.browserbase.com](https://docs.browserbase.com/functions/quickstart).
 
+> [!WARNING]
+> The `bb` CLI bundled with this package is **deprecated** and will be removed in the next major release (2.0.0). Every `bb` command now prints a deprecation warning to stderr. Use the [Browse CLI](https://docs.browserbase.com/integrations/skills/browse-cli) instead:
+>
+> ```sh
+> npm i -g browse
+> browse functions init my-project
+> browse functions dev index.ts
+> browse functions publish index.ts
+> browse functions invoke <function-id> --params '{"key": "value"}'
+> ```
+>
+> `defineFn` and the rest of the runtime SDK are not affected. See the [Functions quickstart](https://docs.browserbase.com/platform/functions/quickstart).
+
 ## Installation
 
 ```sh
@@ -175,6 +188,9 @@ browse functions secrets attach <functionId> <secretId>
 Use the Function ID from `builtFunctions[].id` in the publish output. The local development server doesn't pass secrets, so the examples fall back to the values in `.env`.
 
 ## CLI Reference
+
+> [!WARNING]
+> The `bb` CLI is deprecated and will be removed in 2.0.0. Use `browse functions init|dev|publish|invoke` from the [Browse CLI](https://docs.browserbase.com/integrations/skills/browse-cli) instead.
 
 The `bb` CLI is included with the package.
 
