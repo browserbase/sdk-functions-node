@@ -363,7 +363,7 @@ describe("handleRequest", () => {
 
       assert.ok(
         res.writeHeadCalls.some(
-          (call) => JSON.stringify(call) === JSON.stringify([200]),
+          (call) => call[0] === 200 && call[1] === undefined,
         ),
         "Expected 200 status code",
       );
@@ -645,7 +645,7 @@ describe("handleRequest", () => {
   });
 
   describe("Edge Cases", () => {
-    it("should handle empty URL", async () => {
+    it("should treat an empty URL as the root healthcheck", async () => {
       req.method = "GET";
       req.url = "";
 
@@ -656,25 +656,25 @@ describe("handleRequest", () => {
           (call) =>
             JSON.stringify(call) ===
             JSON.stringify([
-              404,
+              200,
               {
                 "Content-Type": "application/json",
               },
             ]),
         ),
-        "Expected 404 with JSON content type",
+        "Expected 200 with JSON content type",
       );
       assert.ok(
         res.endCalls.some(
           (call) =>
             JSON.stringify(call) ===
-            JSON.stringify([JSON.stringify({ error: "Not found" })]),
+            JSON.stringify([JSON.stringify({ ok: true })]),
         ),
-        "Expected Not found error",
+        "Expected successful healthcheck",
       );
     });
 
-    it("should handle undefined URL", async () => {
+    it("should treat an undefined URL as the root healthcheck", async () => {
       req.method = "GET";
       req.url = undefined;
 
@@ -685,21 +685,21 @@ describe("handleRequest", () => {
           (call) =>
             JSON.stringify(call) ===
             JSON.stringify([
-              404,
+              200,
               {
                 "Content-Type": "application/json",
               },
             ]),
         ),
-        "Expected 404 with JSON content type",
+        "Expected 200 with JSON content type",
       );
       assert.ok(
         res.endCalls.some(
           (call) =>
             JSON.stringify(call) ===
-            JSON.stringify([JSON.stringify({ error: "Not found" })]),
+            JSON.stringify([JSON.stringify({ ok: true })]),
         ),
-        "Expected Not found error",
+        "Expected successful healthcheck",
       );
     });
 

@@ -35,6 +35,8 @@ function startDevServer(
       env: {
         ...process.env,
         BROWSERBASE_API_KEY: API_KEY,
+        // These tests check local routing, not hosted browser sessions.
+        BROWSERBASE_BASE_URL: `http://127.0.0.1:${port}`,
       },
     },
   );

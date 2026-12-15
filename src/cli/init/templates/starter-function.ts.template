@@ -3,8 +3,8 @@ import { browserbase, Stagehand } from "@browserbasehq/stagehand";
 import { z } from "zod/v4";
 
 // This is your first Browserbase function!
-// You can run it locally with: bb dev index.ts
-// Once ready, publish it with: bb publish index.ts
+// You can run it locally with: browse functions dev index.ts
+// Once ready, publish it with: browse functions publish index.ts
 
 defineFn(
   "my-function",

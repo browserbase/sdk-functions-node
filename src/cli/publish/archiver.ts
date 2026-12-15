@@ -1,4 +1,4 @@
-import archiver from "archiver";
+import { TarArchive } from "archiver";
 import chalk from "chalk";
 import * as path from "node:path";
 import * as fs from "node:fs";
@@ -66,7 +66,7 @@ export async function createArchive(
   return new Promise((resolve, reject) => {
     console.log(chalk.cyan("Creating archive..."));
 
-    const archive = archiver("tar", {
+    const archive = new TarArchive({
       gzip: true,
       gzipOptions: { level: 9 }, // Maximum compression
     });
