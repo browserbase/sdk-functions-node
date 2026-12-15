@@ -3,9 +3,12 @@ import { Command } from "commander";
 import chalk from "chalk";
 import { startDevServer } from "./dev/index.js";
 import { init } from "./init/index.js";
+import { printBbDeprecationWarning } from "./deprecation.js";
 
 // Version is injected at build time
 declare const __CLI_VERSION__: string;
+
+printBbDeprecationWarning();
 
 const program = new Command();
 

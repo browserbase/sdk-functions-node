@@ -122,17 +122,9 @@ export async function init(options: InitOptions) {
       ),
     );
     console.log(chalk.gray("4. Run your function locally:"));
-    console.log(
-      chalk.white(
-        `   ${packageManager === "pnpm" ? "pnpm" : "npx"} bb dev index.ts`,
-      ),
-    );
+    console.log(chalk.white("   browse functions dev index.ts"));
     console.log(chalk.gray("5. When ready, publish your function:"));
-    console.log(
-      chalk.white(
-        `   ${packageManager === "pnpm" ? "pnpm" : "npx"} bb publish index.ts`,
-      ),
-    );
+    console.log(chalk.white("   browse functions publish index.ts"));
     console.log(
       chalk.gray(
         "6. Create a BROWSERBASE_API_KEY project secret and attach it to the function:",

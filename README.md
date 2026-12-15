@@ -6,6 +6,19 @@ The Browserbase Functions SDK lets you define, develop, and deploy serverless br
 
 The full documentation can be found on [docs.browserbase.com](https://docs.browserbase.com/functions/quickstart).
 
+> [!WARNING]
+> The `bb` CLI bundled with this package is **deprecated** and will be removed in the next major release (2.0.0). Every `bb` command now prints a deprecation warning to stderr. Use the [Browse CLI](https://docs.browserbase.com/integrations/skills/browse-cli) instead:
+>
+> ```sh
+> npm i -g browse
+> browse functions init my-project
+> browse functions dev index.ts
+> browse functions publish index.ts
+> browse functions invoke <function-id> --params '{"key": "value"}'
+> ```
+>
+> `defineFn` and the rest of the runtime SDK are not affected. See the [Functions quickstart](https://docs.browserbase.com/platform/functions/quickstart).
+
 ## Installation
 
 ```sh
@@ -20,10 +33,11 @@ npm install @browserbasehq/sdk-functions
 
 ## Quick Start
 
-Scaffold a new project with the CLI:
+Scaffold a new project with the [Browse CLI](https://docs.browserbase.com/integrations/skills/browse-cli):
 
 ```sh
-pnpm dlx @browserbasehq/sdk-functions init my-project
+npm i -g browse
+browse functions init my-project
 cd my-project
 ```
 
@@ -42,13 +56,13 @@ browse cloud extensions upload node_modules/@browserbasehq/stagehand/dist/assets
 Start the local development server:
 
 ```sh
-pnpm bb dev index.ts
+browse functions dev index.ts
 ```
 
 When ready, publish to Browserbase:
 
 ```sh
-pnpm bb publish index.ts
+browse functions publish index.ts
 ```
 
 Then [attach your API key as a secret](#secrets) to the published function.
@@ -219,6 +233,9 @@ Both methods throw `FunctionApiError` for unsuccessful HTTP responses. Its
 Set `BROWSERBASE_API_BASE_URL` or pass `baseUrl` to use a custom API endpoint.
 
 ## CLI Reference
+
+> [!WARNING]
+> The `bb` CLI is deprecated and will be removed in 2.0.0. Use `browse functions init|dev|publish|invoke` from the [Browse CLI](https://docs.browserbase.com/integrations/skills/browse-cli) instead.
 
 The `bb` CLI is included with the package.
 
