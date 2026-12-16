@@ -2,22 +2,9 @@
 
 [![NPM version](https://img.shields.io/npm/v/@browserbasehq/sdk-functions.svg)](https://npmjs.org/package/@browserbasehq/sdk-functions)
 
-The Browserbase Functions SDK lets you define, develop, and deploy serverless browser automation functions on [Browserbase](https://browserbase.com). Each function gets a managed browser session — write your automation logic, test it locally, and publish it to the cloud.
+The Browserbase Functions SDK lets you define serverless browser automation functions on [Browserbase](https://browserbase.com). Each function gets a managed browser session — write your automation logic with `defineFn`, test it locally, and publish it to the cloud.
 
-The full documentation can be found on [docs.browserbase.com](https://docs.browserbase.com/functions/quickstart).
-
-> [!WARNING]
-> The `bb` CLI bundled with this package is **deprecated** and will be removed in the next major release (2.0.0). Every `bb` command now prints a deprecation warning to stderr. Use the [Browse CLI](https://docs.browserbase.com/integrations/skills/browse-cli) instead:
->
-> ```sh
-> npm i -g browse
-> browse functions init my-project
-> browse functions dev index.ts
-> browse functions publish index.ts
-> browse functions invoke <function-id> --params '{"key": "value"}'
-> ```
->
-> `defineFn` and the rest of the runtime SDK are not affected. See the [Functions quickstart](https://docs.browserbase.com/platform/functions/quickstart).
+The full documentation can be found on [docs.browserbase.com](https://docs.browserbase.com/platform/functions/quickstart).
 
 ## Installation
 
@@ -31,26 +18,27 @@ or with npm:
 npm install @browserbasehq/sdk-functions
 ```
 
-## Quick Start
+## Developing and deploying functions
 
-Scaffold a new project with the [Browse CLI](https://docs.browserbase.com/integrations/skills/browse-cli):
+The bundled `bb` CLI is no longer shipped with this package. Scaffold, run, and publish functions with the [Browse CLI](https://www.npmjs.com/package/browse) (`browse functions`):
 
 ```sh
-npm i -g browse
+npm install -g browse
+
 browse functions init my-project
 cd my-project
 ```
 
-Add your Browserbase API key to `.env`:
+Add your Browserbase API key:
 
 ```sh
-BROWSERBASE_API_KEY=your_api_key_here
+export BROWSERBASE_API_KEY=your_api_key_here
 ```
 
 The starter function uses [Stagehand](https://docs.stagehand.dev), which needs its extension in the browser session. Upload the extension then paste the returned `id` into `extensionId` in `index.ts`:
 
 ```sh
-browse cloud extensions upload node_modules/@browserbasehq/stagehand/dist/assets/stagehand-extension.zip
+browse cloud extensions upload --stagehand
 ```
 
 Start the local development server:
@@ -65,7 +53,15 @@ When ready, publish to Browserbase:
 browse functions publish index.ts
 ```
 
+Invoke a deployed function:
+
+```sh
+browse functions invoke <function-id> --params '{"url":"https://example.com"}'
+```
+
 Then [attach your API key as a secret](#secrets) to the published function.
+
+See the [Functions quickstart](https://docs.browserbase.com/platform/functions/quickstart) and the [Browse CLI command reference](https://docs.browserbase.com/integrations/skills/browse-cli).
 
 ## Usage
 
@@ -92,7 +88,7 @@ defineFn(
   "scrape-titles",
   async (context) => {
     const browser = await browserbase.connect({
-      // The local dev server has no secrets, so fall back to .env.
+      // The local dev server has no secrets, so fall back to the environment.
       apiKey:
         context.secrets.BROWSERBASE_API_KEY ?? process.env.BROWSERBASE_API_KEY!,
       sessionId: context.session.id,
@@ -110,7 +106,7 @@ defineFn(
     await stagehand.close();
     return { titles: data.titles };
   },
-  // The ID from `browse cloud extensions upload`. Stagehand needs its extension in the session.
+  // The ID from `browse cloud extensions upload --stagehand`. Stagehand needs its extension in the session.
   { sessionConfig: { extensionId: "your-extension-id" } },
 );
 ```
@@ -186,7 +182,7 @@ browse cloud secrets create BROWSERBASE_API_KEY --env BROWSERBASE_API_KEY
 browse functions secrets attach <functionId> <secretId>
 ```
 
-Use the Function ID from `builtFunctions[].id` in the publish output. The local development server doesn't pass secrets, so the examples fall back to the values in `.env`.
+Use the Function ID from `builtFunctions[].id` in the publish output. The local development server doesn't pass secrets, so the examples fall back to the values in the environment.
 
 ## Programmatic deletion
 
@@ -232,107 +228,14 @@ Both methods throw `FunctionApiError` for unsuccessful HTTP responses. Its
 `status` property contains the HTTP status and its message describes the error.
 Set `BROWSERBASE_API_BASE_URL` or pass `baseUrl` to use a custom API endpoint.
 
-## CLI Reference
-
-> [!WARNING]
-> The `bb` CLI is deprecated and will be removed in 2.0.0. Use `browse functions init|dev|publish|invoke` from the [Browse CLI](https://docs.browserbase.com/integrations/skills/browse-cli) instead.
-
-The `bb` CLI is included with the package.
-
-| Command                   | Description                                                    |
-| ------------------------- | -------------------------------------------------------------- |
-| `bb init [project-name]`  | Scaffold a new project (defaults to `my-browserbase-function`) |
-| `bb dev <entrypoint>`     | Start a local development server                               |
-| `bb publish <entrypoint>` | Deploy your function to Browserbase                            |
-| `bb invoke <functionId>`  | Invoke a deployed function                                     |
-| `bb delete <functionId>`  | Delete a deployed function                                     |
-| `bb recover <functionId>` | Recover a soft-deleted function during its seven-day window    |
-
-### `bb init`
-
-```sh
-bb init my-project
-bb init my-project --package-manager npm
-```
-
-Options:
-
-- `-p, --package-manager <manager>` — Package manager to use (`npm` or `pnpm`, defaults to `pnpm`)
-
-### `bb dev`
-
-```sh
-bb dev index.ts
-bb dev index.ts --port 3000
-```
-
-Options:
-
-- `-p, --port <number>` — Port to listen on (default: `14113`)
-- `-h, --host <string>` — Host to bind to (default: `127.0.0.1`)
-
-### `bb publish`
-
-```sh
-bb publish index.ts
-bb publish index.ts --dry-run
-```
-
-Options:
-
-- `--dry-run` — Show what would be published without uploading
-- `-u, --api-url <url>` — Custom API endpoint URL
-
-### `bb invoke`
-
-```sh
-bb invoke <functionId>
-bb invoke <functionId> --params '{"key": "value"}'
-```
-
-Options:
-
-- `-p, --params <json>` — JSON parameters to pass to the function
-- `--no-wait` — Don't wait for the invocation to complete
-- `--check-status <invocationId>` — Check the status of an existing invocation
-- `-u, --api-url <url>` — Custom API endpoint URL
-
-### `bb delete`
-
-```sh
-bb delete <functionId>
-```
-
-The command prints `✓ Function deleted` on success. Deleting a missing,
-inaccessible, or already-deleted Function reports HTTP 404 and exits nonzero.
-
-Options:
-
-- `-u, --api-url <url>` — Custom API endpoint URL
-
-### `bb recover`
-
-```sh
-bb recover <functionId>
-```
-
-The command recovers a soft-deleted Function during its seven-day recovery
-window and prints `✓ Function recovered`. Recovering an already-active Function
-also succeeds. Missing, inaccessible, expired, or purged Functions report HTTP
-404; conflicting active names report HTTP 409. Errors exit nonzero.
-
-Options:
-
-- `-u, --api-url <url>` — Custom API endpoint URL
-
 ## Configuration
 
-Set variables in your environment or in a `.env` file for the CLI and the local development server. Deployed functions read them from [secrets](#secrets) instead.
+Set variables in your environment for the Browse CLI and the local development server. Deployed functions read them from [secrets](#secrets) instead.
 
-| Variable                   | Required | Description                                                            |
-| -------------------------- | -------- | ---------------------------------------------------------------------- |
-| `BROWSERBASE_API_KEY`      | Yes      | Your Browserbase API key                                               |
-| `BROWSERBASE_API_BASE_URL` | No       | Custom API endpoint; SDK `baseUrl` and CLI `--api-url` take precedence |
+| Variable                   | Required | Description                                         |
+| -------------------------- | -------- | --------------------------------------------------- |
+| `BROWSERBASE_API_KEY`      | Yes      | Your Browserbase API key                            |
+| `BROWSERBASE_API_BASE_URL` | No       | Custom API endpoint; SDK `baseUrl` takes precedence |
 
 Get your API key from [browserbase.com](https://browserbase.com).
 
