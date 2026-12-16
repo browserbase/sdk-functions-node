@@ -1,7 +1,7 @@
 {
   "name": "@browserbasehq/sdk-functions",
   "version": "2.0.0",
-  "description": "",
+  "description": "The official Node.js SDK for defining, developing, and deploying Browserbase Functions.",
   "type": "module",
   "exports": {
     ".": {
